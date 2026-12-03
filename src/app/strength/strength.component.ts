@@ -88,7 +88,14 @@ export class StrengthComponent implements OnDestroy {
 
   async saveWorkout(): Promise<void> {
     const existing = this.savedWorkout();
-    const workout = existing ?? newStrengthWorkout(this.exercises.map(e => e.name), this.db.workouts());
+    const workout =
+      existing ??
+      newStrengthWorkout(
+        this.exercises.map(e => e.name),
+        this.db.workouts(),
+        // Only prefill exercises where every set was done; unfinished ones start empty.
+        this.exercises.map(e => e.sets.every(Boolean)),
+      );
     const result = await this.dialogs.open(workout, !existing);
     if (result === 'deleted') {
       this.savedWorkout.set(null);
