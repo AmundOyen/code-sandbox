@@ -93,8 +93,8 @@ export class StrengthComponent implements OnDestroy {
       newStrengthWorkout(
         this.exercises.map(e => e.name),
         this.db.workouts(),
-        // Only prefill exercises where every set was done; unfinished ones start empty.
-        this.exercises.map(e => e.sets.every(Boolean)),
+        // Only prefill the sets that were done; unfinished sets start empty.
+        this.exercises.map(e => e.sets),
       );
     const result = await this.dialogs.open(workout, !existing);
     if (result === 'deleted') {

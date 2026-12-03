@@ -151,12 +151,15 @@ export function newConditionWorkout(history: WorkoutRecord[]): ConditionWorkout 
 
 /**
  * A new strength workout for today, with each exercise's weights copied from its latest saved entry.
- * Exercises whose `prefill` entry is false (e.g. unfinished ones) start empty instead.
+ *
+ * `setsDone` (optional, one entry per exercise) limits the copy to the sets that were done:
+ * a fully done exercise keeps last time's weights and mode, a partly done one switches to
+ * per-set weights with only the done sets filled in, and one with no sets done starts empty.
  */
 export function newStrengthWorkout(
   names: string[],
   history: WorkoutRecord[],
-  prefill: boolean[] = [],
+  setsDone: boolean[][] = [],
 ): StrengthWorkout {
   const latest = latestExercises(history);
   return {
@@ -164,11 +167,15 @@ export function newStrengthWorkout(
     kind: 'strength',
     date: todayIso(),
     exercises: names.map((name, i) => {
-      const prev = prefill[i] === false ? undefined : latest.get(exerciseKey(name))?.exercise;
+      const prev = latest.get(exerciseKey(name))?.exercise;
+      const done = setsDone[i] ?? Array<boolean>(SET_COUNT).fill(true);
+      const weights = Array.from({ length: SET_COUNT }, (_, si) => (done[si] ? prev?.weights[si] ?? null : null));
+      const allDone = done.slice(0, SET_COUNT).every(Boolean);
+      const anyFilled = weights.some(w => w !== null);
       return {
         name,
-        weightMode: prev?.weightMode ?? 'all',
-        weights: Array.from({ length: SET_COUNT }, (_, i) => prev?.weights[i] ?? null),
+        weightMode: !anyFilled ? 'all' : allDone ? (prev?.weightMode ?? 'all') : 'perSet',
+        weights,
         note: '',
       };
     }),
