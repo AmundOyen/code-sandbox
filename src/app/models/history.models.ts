@@ -149,15 +149,22 @@ export function newConditionWorkout(history: WorkoutRecord[]): ConditionWorkout 
   };
 }
 
-/** A new strength workout for today, with each exercise's weights copied from its latest saved entry. */
-export function newStrengthWorkout(names: string[], history: WorkoutRecord[]): StrengthWorkout {
+/**
+ * A new strength workout for today, with each exercise's weights copied from its latest saved entry.
+ * Exercises whose `prefill` entry is false (e.g. unfinished ones) start empty instead.
+ */
+export function newStrengthWorkout(
+  names: string[],
+  history: WorkoutRecord[],
+  prefill: boolean[] = [],
+): StrengthWorkout {
   const latest = latestExercises(history);
   return {
     id: newId(),
     kind: 'strength',
     date: todayIso(),
-    exercises: names.map(name => {
-      const prev = latest.get(exerciseKey(name))?.exercise;
+    exercises: names.map((name, i) => {
+      const prev = prefill[i] === false ? undefined : latest.get(exerciseKey(name))?.exercise;
       return {
         name,
         weightMode: prev?.weightMode ?? 'all',
